@@ -44,21 +44,15 @@ jobs:
             node -v || true
             npm -v || true
 
-            sudo lsof -t -i:3000 | xargs -r sudo kill -9 || true
+            sudo lsof -t -i:8000 | xargs -r sudo kill -9 || true
 
             printf '%s' "$PRODUCTION_ENV" > .env
 
-            if [ -f package-lock.json ]; then
-              /root/n/bin/npm ci
-            else
-              /root/n/bin/npm install
-            fi
+            npm run build
 
-            NODE_OPTIONS="--max-old-space-size=4096" /root/n/bin/npm run build
-
-            pm2 stop personal-page-api || true
-            pm2 delete personal-page-api || true
-            pm2 start dist/main.js --name personal-page-api
+            pm2 stop personal-page-backend || true
+            pm2 delete personal-page-backend || true
+            pm2 start dist/main.js --name personal-page-backend
             pm2 save
 
             # ── Nginx: aumentar límite de upload a 10MB ─────────────────────
